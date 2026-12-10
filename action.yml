@@ -71,7 +71,7 @@ runs:
                     | awk '{ print } END { printf "%d files", NR }'
             done
             #
-            # remove dissmessed files
+            # remove dismissed files
             #
             if [ -s $list ]
             then
