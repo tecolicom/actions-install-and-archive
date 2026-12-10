@@ -34,3 +34,20 @@ jobs:
       - run: |
           mecab --version
           echo 吾輩は猫である | mecab
+  overlap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          run: |
+            mkdir -p /tmp/y/a
+            touch /tmp/y/0 /tmp/y/a/1
+          archive: /tmp/overlap.tz
+          path: /tmp/y /tmp/y/a
+      - run: |
+          tar -tzvf /tmp/overlap.tz
+          test -z "$(tar -tzf /tmp/overlap.tz | sort | uniq -d)"
+          rm -rf /tmp/y
+          sudo tar -C / -xzf /tmp/overlap.tz
+          ls -lR /tmp/y

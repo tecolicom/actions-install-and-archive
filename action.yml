@@ -71,6 +71,14 @@ runs:
                     | awk '{ print } END { printf "%d files", NR }'
             done
             #
+            # remove duplicated entries produced by overlapping paths,
+            # which tar archives as hard links to themselves
+            #
+            if [ -s $list ]
+            then
+                perl -i -ne 'print unless $seen{$_}++' $list
+            fi
+            #
             # remove dismissed files
             #
             if [ -s $list ]
