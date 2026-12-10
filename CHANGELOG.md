@@ -1,3 +1,8 @@
+## v1.4
+
+- remove duplicated entries from the archive list, which are produced
+  by overlapping paths and archived as hard links to themselves
+
 ## v1.3
 
 - always archive with the root privilege
