@@ -1,3 +1,7 @@
+## v1.5
+
+- group installer output and file lists in the log
+
 ## v1.4
 
 - remove duplicated entries from the archive list, which are produced

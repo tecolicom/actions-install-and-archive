@@ -39,7 +39,9 @@ runs:
         test "$script" != ''
         touch $epoch && touch -A -01 $epoch &> /dev/null || sleep 0.1
         ls -l $epoch
+        echo "::group::install"
         $sudo bash <<< "$script"
+        echo "::endgroup::"
 
     - id: archive
       if: inputs.archive != ''
@@ -62,13 +64,15 @@ runs:
             do
                 [[ ! "$path" =~ ^/ ]] && echo "$path does not start with /" && continue
                 [ -e "$path" ] || continue
-                echo "$path:"
+                count=$(wc -l < $list)
+                echo "::group::$path"
                 # require sudo to avoid permission error
                 time sudo \
                 find $path \
                     -not -type d \( -cnewer $epoch -o -newer $epoch \) -print \
-                    | tee -a $list \
-                    | awk '{ print } END { printf "%d files", NR }'
+                    | tee -a $list
+                echo "::endgroup::"
+                echo "$path: $(( $(wc -l < $list) - count )) files"
             done
             #
             # remove duplicated entries produced by overlapping paths,
@@ -86,7 +90,9 @@ runs:
                 perl -i -lne '(-e) ? print : print STDERR' $list 2> /tmp/dismissed || :
                 if [ -s /tmp/dismissed ]
                 then
-                    echo dismissed: && cat /tmp/dismissed
+                    echo "::group::dismissed: $(( $(wc -l < /tmp/dismissed) )) files"
+                    cat /tmp/dismissed
+                    echo "::endgroup::"
                 fi
             fi
             #
@@ -97,7 +103,9 @@ runs:
                 perl -i -lne '(-l) ? do {push @s, $_; print STDERR} : print; do {print for @s} if eof' $list 2> /tmp/symlink
                 if [ -s /tmp/symlink ]
                 then
-                    echo "moved symlinks:" && cat /tmp/symlink
+                    echo "::group::moved symlinks: $(( $(wc -l < /tmp/symlink) )) files"
+                    cat /tmp/symlink
+                    echo "::endgroup::"
                 else
                     echo "no symlinks"
                     ls -l /tmp/symlink
@@ -112,7 +120,12 @@ runs:
                 echo -n Archive $(wc -l < $list) files ...
                 time sudo tar -czf $archive -C / -T $list
                 ls -l $archive
-                [ "$verbose" = true ] && tar -tvzf $archive || :
+                if [ "$verbose" = true ]
+                then
+                    echo "::group::archive contents"
+                    tar -tvzf $archive
+                    echo "::endgroup::"
+                fi
             else
                 echo "no updated file found."
                 > $archive
